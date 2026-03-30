@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapid Typer Pro</title>
+    
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Rapid Typer","short_name":"Typer","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#38bdf8","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/689/689311.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --text: #f1f5f9; }
+        body { font-family: sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #game-container { background: var(--card); padding: 2rem; border-radius: 1rem; text-align: center; width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        #word-display { font-size: 2.5rem; font-weight: bold; margin: 1rem 0; color: var(--accent); }
+        input { width: 90%; padding: 12px; font-size: 1.2rem; border-radius: 8px; border: 2px solid #334155; background: #0f172a; color: white; outline: none; }
+        .stats { display: flex; justify-content: space-around; margin-top: 1.5rem; }
+        button { background: var(--accent); color: var(--bg); border: none; padding: 12px 24px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 1rem; width: 100%; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>Rapid Type</h1>
+    <div id="word-display">Ready?</div>
+    <input type="text" id="word-input" placeholder="Type word here..." disabled>
+    <div class="stats">
+        <div>Time: <span id="time">15</span>s</div>
+        <div>Score: <span id="score">0</span></div>
+    </div>
+    <button id="start-btn">Start Game</button>
+</div>
+
+<script>
+    // 1. SERVICE WORKER EMBED (For Offline/Install)
+    if ('serviceWorker' in navigator) {
+        const swCode = "self.addEventListener('fetch', function(event) {});";
+        const blob = new Blob([swCode], {type: 'text/javascript'});
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl);
+    }
+
+    // 2. GAME LOGIC
+    const wordDisplay = document.getElementById('word-display');
+    const wordInput = document.getElementById('word-input');
+    const scoreDisplay = document.getElementById('score');
+    const timeDisplay = document.getElementById('time');
+    const startBtn = document.getElementById('start-btn');
+
+    const words = ['coding', 'python', 'rapid', 'interface', 'keyboard', 'logic', 'system', 'script', 'web', 'fast'];
+    let score = 0, time = 15, isPlaying = false, timerInterval;
+
+    function startGame() {
+        if (isPlaying) return;
+        isPlaying = true; score = 0; time = 15;
+        scoreDisplay.innerText = score;
+        timeDisplay.innerText = time;
+        wordInput.disabled = false;
+        wordInput.value = '';
+        wordInput.focus();
+        startBtn.classList.add('hidden');
+        showNextWord();
+        timerInterval = setInterval(() => {
+            time--;
+            timeDisplay.innerText = time;
+            if (time <= 0) {
+                clearInterval(timerInterval);
+                isPlaying = false;
+                wordInput.disabled = true;
+                wordDisplay.innerText = "Game Over!";
+                startBtn.classList.remove('hidden');
+                startBtn.innerText = "Try Again";
+            }
+        }, 1000);
+    }
+
+    function showNextWord() {
+        wordDisplay.innerText = words[Math.floor(Math.random() * words.length)];
+    }
+
+Inital commit
+
+    wordInput.addEventListener('input', () => {
+        if (wordInput.value.toLowerCase() === wordDisplay.innerText.toLowerCase()) {
+            score++;
+            scoreDisplay.innerText = score;
+            wordInput.value = '';
+            time += 2; // Bonus time
+            showNextWord();
+        }
+    });
+
+    startBtn.addEventListener('click', startGame);
+</script>
+
+</body>
+</html>
